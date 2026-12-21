@@ -1,0 +1,35 @@
+{
+  "jobId": "sample-job-001",
+  "status": "COMPLETED",
+  "sourceType": "article",
+  "title": "Example Domain",
+  "takeaways": [
+    "This domain is designated specifically for documentation examples.",
+    "Users do not need permission to use this domain in guides or tutorials.",
+    "The domain does not provide active backend services.",
+    "Developers must avoid using this domain for production testing or monitoring."
+  ],
+  "flashcards": [
+    {
+      "q": "What is the primary purpose of this domain?",
+      "a": "For use in documentation examples without needing permission."
+    },
+    {
+      "q": "Is this domain a functional service?",
+      "a": "No, this is not a service."
+    },
+    {
+      "q": "Should this domain be used for testing?",
+      "a": "No, avoid relying on it for testing purposes."
+    },
+    {
+      "q": "Should this domain be used for monitoring?",
+      "a": "No, avoid relying on it for monitoring purposes."
+    },
+    {
+      "q": "Do you need permission to use this domain in examples?",
+      "a": "No permission is needed."
+    }
+  ],
+  "error": null
+}
