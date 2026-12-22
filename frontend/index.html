@@ -70,6 +70,18 @@
       line-height: 1.5;
     }
     .note-item { border-top: 1px solid #334155; padding-top: 0.9rem; margin-top: 0.9rem; }
+    .note-title { margin: 0.65rem 0 0.4rem; font-size: 1.05rem; }
+    .section-label { font-size: 0.85rem; font-weight: 700; color: var(--accent); margin: 0.75rem 0 0.35rem; }
+    ul.takeaways { margin: 0.25rem 0 0.5rem 1.25rem; padding: 0; line-height: 1.55; }
+    .flashcards { display: grid; gap: 0.5rem; margin-top: 0.35rem; }
+    details.fc {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+    }
+    details.fc summary { cursor: pointer; font-weight: 600; }
+    details.fc .ans { margin-top: 0.5rem; color: #cbd5e1; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -102,6 +114,60 @@
     const notesListEl = document.getElementById("notesList");
     const notes = new Map();
 
+    const savedBase = localStorage.getItem("study_notes_api_base");
+    if (savedBase) apiBaseEl.value = savedBase;
+    apiBaseEl.addEventListener("change", () => {
+      localStorage.setItem("study_notes_api_base", apiBaseEl.value.trim());
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function renderNoteBody(n) {
+      const parts = [];
+
+      if (n.title) {
+        parts.push(`<h3 class="note-title">${escapeHtml(n.title)}</h3>`);
+      }
+
+      if (n.summary) {
+        parts.push(`<pre>${escapeHtml(n.summary)}</pre>`);
+      }
+
+      if (Array.isArray(n.takeaways) && n.takeaways.length > 0) {
+        const items = n.takeaways.map(t => `<li>${escapeHtml(t)}</li>`).join("");
+        parts.push(`
+          <div class="section-label">Key Takeaways</div>
+          <ul class="takeaways">${items}</ul>
+        `);
+      }
+
+      if (Array.isArray(n.flashcards) && n.flashcards.length > 0) {
+        const cards = n.flashcards.map(fc => `
+          <details class="fc">
+            <summary>Q: ${escapeHtml(fc.q)}</summary>
+            <div class="ans">A: ${escapeHtml(fc.a)}</div>
+          </details>
+        `).join("");
+        parts.push(`
+          <div class="section-label">Flashcards</div>
+          <div class="flashcards">${cards}</div>
+        `);
+      }
+
+      if (n.error) {
+        parts.push(`<pre style="color:#fca5a5">${escapeHtml(n.error)}</pre>`);
+      }
+
+      return parts.join("");
+    }
+
     function render() {
       if (notes.size === 0) {
         notesListEl.innerHTML = '<p style="color:#94a3b8">No notes yet.</p>';
@@ -112,12 +178,11 @@
         .map(n => `
           <div class="note-item">
             <div class="row">
-              <span class="badge ${n.status || "PENDING"}">${n.status || "PENDING"}</span>
-              <code>${n.note_id}</code>
+              <span class="badge ${escapeHtml(n.status || "PENDING")}">${escapeHtml(n.status || "PENDING")}</span>
+              <code>${escapeHtml(n.note_id)}</code>
             </div>
-            <p style="color:#94a3b8;margin:0.4rem 0">${n.url || ""}</p>
-            ${n.summary ? `<pre>${n.summary}</pre>` : ""}
-            ${n.error ? `<pre style="color:#fca5a5">${n.error}</pre>` : ""}
+            <p style="color:#94a3b8;margin:0.4rem 0">${escapeHtml(n.url || "")}</p>
+            ${renderNoteBody(n)}
           </div>
         `).join("");
     }
@@ -138,6 +203,7 @@
       e.preventDefault();
       const url = urlInputEl.value.trim();
       const baseUrl = apiBaseEl.value.trim().replace(/\/+$/, "");
+      localStorage.setItem("study_notes_api_base", baseUrl);
 
       if (!baseUrl) {
         const noteId = crypto.randomUUID();
