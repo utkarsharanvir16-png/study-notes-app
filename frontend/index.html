@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Notes Summarizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f1ea;
+      --bg-mesh:
+        radial-gradient(900px 420px at 12% -6%, rgba(194, 92, 58, 0.14), transparent 60%),
+        radial-gradient(760px 460px at 92% 4%, rgba(27, 107, 94, 0.12), transparent 58%);
+      --card: #fffdf9;
+      --card-border: rgba(28, 25, 23, 0.1);
+      --surface: #f1ece3;
+      --text: #1c1917;
+      --muted: #675f58;
+      --accent: #c25c3a;
+      --accent-hover: #a8492a;
+      --accent-soft: rgba(194, 92, 58, 0.12);
+      --teal: #1b6b5e;
+      --ok-bg: #e6f4ee;
+      --ok-text: #15624a;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --shadow: 0 14px 36px rgba(28, 25, 23, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg-mesh), var(--bg);
+      color: var(--text);
+      padding: 3rem 1.15rem 4.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: rgba(27, 107, 94, 0.1);
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+    .hero h1 {
+      margin: 0 0 0.55rem;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(2.1rem, 4.6vw, 2.85rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    .hero p {
+      margin: 0 auto;
+      max-width: 520px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.5rem 1.6rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+    }
+    .input-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    input[type="url"] {
+      flex: 1 1 340px;
+      padding: 0.86rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid rgba(28, 25, 23, 0.16);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    input[type="url"]:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    button {
+      background: var(--accent);
+      color: #fffdf9;
+      border: 0;
+      border-radius: 12px;
+      padding: 0.86rem 1.35rem;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.08s ease;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid rgba(28, 25, 23, 0.12);
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 9px;
+    }
+    button.secondary:hover:not(:disabled) { background: #e6dfd3; }
+    .helper {
+      margin-top: 0.7rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+      font-size: 0.98rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .PENDING { background: var(--warn-bg); color: var(--warn-text); }
+    .COMPLETED { background: var(--ok-bg); color: var(--ok-text); }
+    .FAILED { background: var(--err-bg); color: var(--err-text); }
+    .note-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .note-id {
+      color: var(--muted);
+      font-size: 0.77rem;
+      background: var(--surface);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+    }
+    .note-url {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 0.55rem 0 0;
+      word-break: break-all;
+    }
+    pre {
+      white-space: pre-wrap;
+      background: var(--surface);
+      border: 1px solid rgba(28, 25, 23, 0.09);
+      padding: 1rem 1.1rem;
+      border-radius: 12px;
+      line-height: 1.6;
+      font-size: 0.92rem;
+      margin: 0.75rem 0 0;
+    }
+    .note-item {
+      border-top: 1px solid rgba(28, 25, 23, 0.09);
+      padding-top: 1.25rem;
+      margin-top: 1.25rem;
+    }
+    .note-title {
+      margin: 0.7rem 0 0.45rem;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--teal);
+      margin: 1.15rem 0 0.5rem;
+    }
+    ul.takeaways {
+      margin: 0.25rem 0 0.65rem 1.25rem;
+      padding: 0;
+      line-height: 1.65;
+      color: var(--text);
+    }
+    ul.takeaways li + li { margin-top: 0.42rem; }
+    .flashcards { display: grid; gap: 0.65rem; margin-top: 0.4rem; }
+    details.fc {
+      background: var(--surface);
+      border: 1px solid rgba(28, 25, 23, 0.11);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    details.fc[open] {
+      background: #ffffff;
+      border-color: rgba(27, 107, 94, 0.38);
+    }
+    details.fc summary {
+      cursor: pointer;
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    details.fc .ans {
+      margin-top: 0.65rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(28, 25, 23, 0.09);
+      color: var(--muted);
+      line-height: 1.58;
+      font-size: 0.94rem;
+    }
+    .empty { color: var(--muted); font-size: 0.92rem; margin: 0.75rem 0 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Article &amp; Docs Digest</div>
+      <h1>Study Notes</h1>
+      <p>Paste any article or documentation URL to turn it into concise takeaways and interactive flashcards.</p>
+    </header>
+
+    <section class="card">
+      <form id="noteForm">
+        <label for="urlInput">Article / Source URL</label>
+        <div class="input-row">
+          <input id="urlInput" type="url" required placeholder="https://en.wikipedia.org/wiki/Google_Cloud_Platform" />
+          <button type="submit" id="submitBtn">Generate Notes</button>
+        </div>
+        <div class="helper" id="statusHint">Takes ~15–30 seconds after submitting.</div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <strong>Your Summaries</strong>
+        <button type="button" class="secondary" id="clearBtn">Clear</button>
+      </div>
+      <div id="notesList"></div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_API_BASE = "https://x6ekzccnm4.execute-api.ap-south-1.amazonaws.com";
+    const urlInputEl = document.getElementById("urlInput");
+    const submitBtnEl = document.getElementById("submitBtn");
+    const statusHintEl = document.getElementById("statusHint");
+    const notesListEl = document.getElementById("notesList");
+    const notes = new Map();
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function renderNoteBody(n) {
+      const parts = [];
+
+      if (n.title) {
+        parts.push(`<h3 class="note-title">${escapeHtml(n.title)}</h3>`);
+      }
+
+      if (n.summary) {
+        parts.push(`<pre>${escapeHtml(n.summary)}</pre>`);
+      }
+
+      if (Array.isArray(n.takeaways) && n.takeaways.length > 0) {
+        const items = n.takeaways.map(t => `<li>${escapeHtml(t)}</li>`).join("");
+        parts.push(`
+          <div class="section-label">Key Takeaways</div>
+          <ul class="takeaways">${items}</ul>
+        `);
+      }
+
+      if (Array.isArray(n.flashcards) && n.flashcards.length > 0) {
+        const cards = n.flashcards.map(fc => `
+          <details class="fc">
+            <summary>Q: ${escapeHtml(fc.q)}</summary>
+            <div class="ans">A: ${escapeHtml(fc.a)}</div>
+          </details>
+        `).join("");
+        parts.push(`
+          <div class="section-label">Flashcards</div>
+          <div class="flashcards">${cards}</div>
+        `);
+      }
+
+      if (n.error) {
+        parts.push(`<pre style="color:#991b1b;background:#fef2f2;border-color:#fecaca">${escapeHtml(n.error)}</pre>`);
+      }
+
+      return parts.join("");
+    }
+
+    function render() {
+      if (notes.size === 0) {
+        notesListEl.innerHTML = '<p class="empty">No summaries yet. Paste a URL above to get started.</p>';
+        return;
+      }
+      notesListEl.innerHTML = Array.from(notes.values())
+        .reverse()
+        .map(n => `
+          <article class="note-item">
+            <div class="note-meta">
+              <span class="badge ${escapeHtml(n.status || "PENDING")}">${escapeHtml(n.status || "PENDING")}</span>
+              <code class="note-id">${escapeHtml(n.note_id)}</code>
+            </div>
+            <p class="note-url">${escapeHtml(n.url || "")}</p>
+            ${renderNoteBody(n)}
+          </article>
+        `).join("");
+    }
+
+    async function pollNote(noteId, baseUrl) {
+      for (let i = 0; i < 20; i++) {
+        await new Promise(r => setTimeout(r, 3000));
+        try {
+          const res = await fetch(`${baseUrl}/notes/${encodeURIComponent(noteId)}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          notes.set(noteId, { ...notes.get(noteId), ...data });
+          render();
+          if (data.status === "COMPLETED" || data.status === "FAILED") {
+            statusHintEl.textContent = data.status === "COMPLETED"
+              ? "Summary ready."
+              : "Could not process that URL. Try another link.";
+            return;
+          }
+        } catch {
+          // keep polling briefly on transient network hiccups
+        }
+      }
+      statusHintEl.textContent = "Still processing — try refreshing in a moment.";
+    }
+
+    document.getElementById("noteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = urlInputEl.value.trim();
+      const baseUrl = DEFAULT_API_BASE.replace(/\/+$/, "");
+
+      submitBtnEl.disabled = true;
+      statusHintEl.textContent = "Submitting link...";
+
+      try {
+        const res = await fetch(`${baseUrl}/notes`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        if (!res.ok) {
+          throw new Error(`Request failed (${res.status})`);
+        }
+        const data = await res.json();
+        const noteId = data.note_id || crypto.randomUUID();
+        notes.set(noteId, { note_id: noteId, url, status: data.status || "PENDING" });
+        render();
+        statusHintEl.textContent = "Generating takeaways and flashcards...";
+        pollNote(noteId, baseUrl);
+      } catch (err) {
+        statusHintEl.textContent = `Error: ${err.message}`;
+      } finally {
+        submitBtnEl.disabled = false;
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      notes.clear();
+      render();
+      statusHintEl.textContent = "Takes ~15–30 seconds after submitting.";
+    });
+
+    render();
+  </script>
+</body>
+</html>
